@@ -22,6 +22,177 @@ const COLORS = [
 const COLOR_VALUE = Object.fromEntries(COLORS.map((c) => [c.key, c.value]));
 const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+/* ---------- 界面语言：以中文原文为键的轻量映射，绝不翻译用户输入的待办 ---------- */
+const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const I18N_EN = {
+  '专注模式：点标题栏的焦点图标或 Ctrl+Shift+H，收起四周栏与边框只留内容；右上角箭头图标可一键返回（也可按 Esc）': 'Zen mode: click the focus icon in the title bar or press Ctrl+Shift+H to hide bars and borders; the arrow at the top right returns (or press Esc).',
+  '每项右侧的 + 可添加所属小项，点 ▾ 或进度文字展开/收起；小项可勾选、双击编辑、删除': 'The + on each item adds sub-items; click ▾ or the progress text to expand/collapse. Sub-items can be checked, double-clicked to edit, and deleted.',
+  '窗口可拖到 200×140 的便签大小，尺寸与位置会记住，下次打开保持原样': 'The window can shrink to a 200×140 sticky note; size and position are remembered.',
+  '快捷键：Ctrl+N 新建、Ctrl+Shift+D 隐藏已完成、← → 切换日期、Esc 关闭面板 / 退出专注': 'Shortcuts: Ctrl+N new, Ctrl+Shift+D hide done, ← → change date, Esc close panel / leave zen mode.',
+  '专注模式：收起四周栏与边框，只留内容 (Ctrl+Shift+H)': 'Zen mode: hide bars and borders, keep only content (Ctrl+Shift+H)',
+  '返回普通模式（也可按 Esc 或 Ctrl+Shift+H）': 'Back to normal mode (Esc or Ctrl+Shift+H)',
+  '隐藏标题栏、标签栏与卡片边框，只留待办内容': 'Hide title bar, tabs and card borders; keep only to-dos',
+  '回车快速添加；点圆圈标记完成，文字自动加删除线': 'Enter adds quickly; click the circle to mark done and strike through the text',
+  '已完成项只隐藏、不清除；列表头或此处可随时切换显示': 'Completed items are hidden, not deleted; toggle them in the list header or here',
+  '拖动 ⋮⋮ 手柄，或点 ↑ ↓ 调整事务顺序': 'Drag the ⋮⋮ handle, or use ↑ ↓ to reorder items',
+  '点每条右侧的圆点，可更换该事务颜色；双击文字可编辑': 'Click the dot on the right to change the color; double-click the text to edit',
+  '数值越小越透明，范围 30% – 100%': 'Lower value means more transparent, range 30% – 100%',
+  '${key} · 点击查看 / 拖到另一天可复制当天任务': '${key} · click to view / drag to another day to copy tasks',
+  '拖动日期到另一天可复制当天任务': 'Drag a day onto another to copy its tasks',
+  '复制所选日期的任务到剪贴板': 'Copy the selected day\'s tasks to clipboard',
+  '只隐藏不删除，数据始终保留': 'Hide only, never delete; data is always kept',
+  '始终显示在其他窗口上方': 'Always visible above other windows',
+  '已完成的都藏起来了': 'All completed items are hidden',
+  '点「显示已完成」或关闭该选项即可查看': 'Click "Show completed" or turn the option off',
+  '按 Ctrl+N 写下第一件事吧': 'Press Ctrl+N to write your first item',
+  '在上方输入框写下第一件事吧': 'Write your first item in the box above',
+  '这一天还没有安排': 'Nothing planned for this day',
+  '这一天没有待办': 'No to-dos for this day',
+  '这天没有待办': 'No to-dos for this day',
+  '导入失败或已取消': 'Import failed or cancelled',
+  '请选择有效日期': 'Please choose a valid date',
+  '已删除 1 个小项': 'Deleted 1 sub-item',
+  '已删除 1 项': 'Deleted 1 item',
+  '备份已导入，可撤销': 'Backup imported, undo available',
+  '已取消导出': 'Export cancelled',
+  '备份已导出': 'Backup exported',
+  '本地自动保存': 'Auto-saved locally',
+  '已保存 ✓': 'Saved ✓',
+  '已撤销': 'Undone',
+  '复制失败': 'Copy failed',
+  '读取中…': 'Loading…',
+  '自动保存在本机': 'Auto-saved on this device',
+  '设置新待办的颜色': 'Color for new to-dos',
+  '写点什么… 按回车添加': 'Write something… press Enter to add',
+  '点此回到今天': 'Click to go back to today',
+  '添加小项，回车确认': 'Add a sub-item, Enter to confirm',
+  '收起输入栏（不输入也能关闭）': 'Collapse input (can close without typing)',
+  '点 ↑ ↓ 调整事务顺序': 'Use ↑ ↓ to reorder',
+  '切换完成状态': 'Toggle done',
+  '标记完成 / 取消完成': 'Mark done / undo',
+  '双击可编辑文字': 'Double-click to edit',
+  '双击可编辑': 'Double-click to edit',
+  '添加所属小项': 'Add sub-item',
+  '展开 / 收起小项': 'Expand / collapse sub-items',
+  '拖动调整顺序': 'Drag to reorder',
+  '关闭（收进托盘）': 'Close (to tray)',
+  '点击查看 / 拖到另一天可复制当天任务': 'click to view / drag to another day to copy tasks',
+  '退出 sheepyTodo': 'Quit sheepyTodo',
+  '界面语言': 'Language',
+  '切换中文 / English 显示': 'Switch between Chinese / English',
+  '使用小贴士': 'Tips',
+  '关闭设置': 'Close settings',
+  '返回普通模式': 'Normal mode',
+  '外观主题': 'Theme',
+  '窗口透明度': 'Opacity',
+  '隐藏已完成': 'Hide completed',
+  '专注模式': 'Zen mode',
+  '始终显示': 'Always on top',
+  '显示已完成': 'Show completed',
+  '导出备份': 'Export backup',
+  '导入备份': 'Import backup',
+  '打开目录': 'Open folder',
+  '打开设置': 'Open settings',
+  '前一天': 'Previous day',
+  '后一天': 'Next day',
+  '上个月': 'Previous month',
+  '下个月': 'Next month',
+  '当天待办': "Day's to-dos",
+  '添加 (Enter)': 'Add (Enter)',
+  '+ 添加': '+ Add',
+  '选择颜色': 'Choose color',
+  '更换颜色': 'Change color',
+  '删除小项': 'Delete sub-item',
+  '收起输入栏': 'Collapse input',
+  '设置': 'Settings',
+  '清单': 'List',
+  '日历': 'Calendar',
+  '今天': 'Today',
+  '明天': 'Tomorrow',
+  '昨天': 'Yesterday',
+  '窗口': 'Window',
+  '数据': 'Data',
+  '浅色': 'Light',
+  '深色': 'Dark',
+  '撤销': 'Undo',
+  '添加': 'Add',
+  '关闭': 'Close',
+  '最小化': 'Minimize',
+  '未完成': 'Pending',
+  '已完成': 'Done',
+  '便签待办': 'To-dos',
+  '单文件便携版': 'Portable single-file build',
+  '共 ': 'Total: ',
+  ' 项 · 已完成 ': ' items · done ',
+  '共 0 项': 'No items',
+  '暂无待办': 'No to-dos',
+  ' 项待办': ' to-dos',
+  ' 项到剪贴板': ' items to clipboard',
+  '已复制 ': 'Copied ',
+  ' 项到 ': ' items to ',
+  ' 的待办': ' · To-dos',
+  ' 个小项': ' sub-items',
+  ' 小项': ' sub-items',
+  ' 项': ' items',
+  '年 ': ' ',
+  '月': '',
+  '日': '',
+  '周日': 'Sun', '周一': 'Mon', '周二': 'Tue', '周三': 'Wed',
+  '周四': 'Thu', '周五': 'Fri', '周六': 'Sat',
+  '一': 'M', '二': 'T', '三': 'W', '四': 'T', '五': 'F', '六': 'S', '日': 'S',
+  '晴空蓝': 'Sky Blue', '深海蓝': 'Deep Blue', '湖水青': 'Lake Teal', '薄荷绿': 'Mint Green',
+  '青柠绿': 'Lime Green', '暖阳橙': 'Warm Orange', '蜜橘橙': 'Tangerine', '琥珀金': 'Amber Gold',
+  '珊瑚红': 'Coral Red', '樱花粉': 'Sakura Pink', '薰衣紫': 'Lavender', '暮光紫': 'Twilight Purple',
+  '焦糖棕': 'Caramel Brown', '雾霭灰': 'Misty Gray', '石墨灰': 'Graphite',
+};
+const I18N_ENTRIES = Object.entries(I18N_EN).sort((a, b) => b[0].length - a[0].length);
+const I18N_TEXT_PARENTS = [
+  '.brand-sub', '.zen-label', '.tab', '.header-badge', '.date-main', '.text-btn',
+  '#listSummary', '#btnHideDone', '.empty-state p', '.empty-state span',
+  '.cal-month', '.cal-week span', '.legend-hint', '.legend-dot + span',
+  '#calDetailTitle', '#calEmpty', '#statusText', '#statusRight',
+  '.drawer-head h2', '.group-title', '.setting-label', '.setting-label small',
+  '.seg-btn', '.outline-btn', '.tips li', '.quit-btn', '.version', '#toastText',
+];
+const origTextNode = new WeakMap();
+const origAttr = new WeakMap();
+
+function tr(s) {
+  if (!s || state.settings.language !== 'en') return s;
+  let out = String(s)
+    .replace(/(\d{4}) 年 (\d{1,2}) 月/g, (_, y, m) => `${MONTH_EN[Number(m) - 1]} ${y}`)
+    .replace(/(\d{1,2})月(\d{1,2})日/g, (_, m, d) => `${MONTH_EN[Number(m) - 1]} ${Number(d)}`);
+  for (const [zh, en] of I18N_ENTRIES) {
+    if (out.includes(zh)) out = out.split(zh).join(en);
+  }
+  return out;
+}
+
+function applyI18n() {
+  const en = state.settings.language === 'en';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    const p = n.parentElement;
+    if (!p || !I18N_TEXT_PARENTS.some((sel) => p.matches(sel))) return;
+    if (!origTextNode.has(n)) origTextNode.set(n, n.nodeValue);
+    n.nodeValue = en ? tr(origTextNode.get(n)) : origTextNode.get(n);
+  });
+  document.querySelectorAll('[title],[placeholder],[aria-label]').forEach((el) => {
+    if (!origAttr.has(el)) {
+      origAttr.set(el, {
+        title: el.getAttribute('title'), placeholder: el.getAttribute('placeholder'),
+        ariaLabel: el.getAttribute('aria-label'),
+      });
+    }
+    const o = origAttr.get(el);
+    [['title', o.title], ['placeholder', o.placeholder], ['aria-label', o.ariaLabel]].forEach(([attr, val]) => {
+      if (val != null) el.setAttribute(attr, en ? tr(val) : val);
+    });
+  });
+}
+
 const $ = (sel) => document.querySelector(sel);
 const els = {
   btnTop: $('#btnTop'), btnZen: $('#btnZen'), btnSettings: $('#btnSettings'), btnMin: $('#btnMin'), btnClose: $('#btnClose'),
@@ -39,7 +210,7 @@ const els = {
   scrim: $('#scrim'), drawer: $('#drawer'), drawerClose: $('#drawerClose'),
   setTop: $('#setTop'), setOpacity: $('#setOpacity'), opacityValue: $('#opacityValue'),
   setHideDone: $('#setHideDone'), setZen: $('#setZen'),
-  segBtns: document.querySelectorAll('.seg-btn'),
+  segBtns: document.querySelectorAll('.seg-btn[data-theme-value]'), langBtns: document.querySelectorAll('.lang-btn'),
   dataPath: $('#dataPath'), versionText: $('#versionText'),
   btnExport: $('#btnExport'), btnImport: $('#btnImport'), btnOpenDir: $('#btnOpenDir'), btnQuit: $('#btnQuit'),
   colorPop: $('#colorPop'), colorOptions: $('#colorOptions'),
@@ -49,7 +220,7 @@ const els = {
 
 let state = {
   version: 1,
-  settings: { alwaysOnTop: false, desktopPin: true, opacity: 1, theme: 'light', hideDone: false, zenMode: false },
+  settings: { alwaysOnTop: false, desktopPin: true, opacity: 1, theme: 'light', hideDone: false, zenMode: false, language: 'en', langVersion: 1 },
   todos: [],
 };
 let view = 'list';
@@ -108,7 +279,11 @@ function save() {
   window.qingji.saveData(state);
   els.statusRight.textContent = '已保存 ✓';
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { els.statusRight.textContent = '本地自动保存'; }, 1300);
+  saveTimer = setTimeout(() => {
+    els.statusRight.textContent = '本地自动保存';
+    applyI18n();
+  }, 1300);
+  applyI18n();
 }
 
 function snapshot() { undoSnapshot = JSON.parse(JSON.stringify(state.todos)); }
@@ -610,6 +785,7 @@ function renderAll() {
   renderList();
   if (view === 'calendar') renderCalendar();
   syncSettingsUI();
+  applyI18n(); // 动态生成的界面文案按当前语言渲染
   // 增删待办/小项、切换日期视图、隐藏已完成等内容变化，都重新贴合窗口
   if (appReady) fitWindowToContent();
 }
@@ -651,7 +827,10 @@ function syncSettingsUI() {
   const pct = Math.round((Number(s.opacity) || 1) * 100);
   els.setOpacity.value = pct;
   els.opacityValue.textContent = `${pct}%`;
-  els.segBtns.forEach((b) => b.classList.toggle('active', b.dataset.themeValue === s.theme));
+  els.segBtns.forEach((b) => {
+    if (b.dataset.themeValue) b.classList.toggle('active', b.dataset.themeValue === s.theme);
+  });
+  els.langBtns.forEach((b) => b.classList.toggle('active', b.dataset.langValue === (s.language === 'en' ? 'en' : 'zh')));
   els.setHideDone.checked = !!s.hideDone;
   els.setZen.checked = !!s.zenMode;
   els.newColorBtn.style.setProperty('--new-color', COLOR_VALUE[newColor]);
@@ -700,6 +879,8 @@ async function fitWindowToContent() {
 }
 
 function updateSettings(patch) {
+  // 防御：任何 undefined 的设置值都不能冲掉已有设置
+  Object.keys(patch).forEach((k) => { if (patch[k] === undefined) delete patch[k]; });
   state.settings = { ...state.settings, ...patch };
   applyTheme();
   // 专注模式只展示清单信息区
@@ -776,6 +957,7 @@ function closeDrawer() {
 }
 function showToast(msg) {
   els.toastText.textContent = msg;
+  applyI18n();
   els.toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 5000);
@@ -850,6 +1032,7 @@ function bindEvents() {
     updateSettings({ opacity: pct / 100 });
   });
   els.segBtns.forEach((b) => b.addEventListener('click', () => updateSettings({ theme: b.dataset.themeValue })));
+  els.langBtns.forEach((b) => b.addEventListener('click', () => updateSettings({ language: b.dataset.langValue })));
 
   els.btnExport.addEventListener('click', async () => {
     const p = await window.qingji.exportData();
@@ -1071,13 +1254,29 @@ window.__qingjiSelfTest = async () => {
     check(document.title.includes('sheepyTodo'), 'app title not renamed');
     check(document.querySelector('.brand-name').textContent.trim() === 'sheepyTodo', 'brand not renamed');
     const appVer = await window.qingji.version();
-    check(String(appVer) === '1.2.1', `app version should be 1.2.1 (got ${appVer})`);
+    check(String(appVer) === '1.3.0', `app version should be 1.3.0 (got ${appVer})`);
     check(!!document.getElementById('brandDrag'), 'brand drag region missing');
     check(!!document.getElementById('zenLabelDrag'), 'zen label drag region missing');
     check('desktopPin' in state.settings, 'desktop pin setting missing');
     const topRowText = document.getElementById('setTop').closest('.setting-row').textContent;
     check(topRowText.includes('始终显示'), 'always-on-top label missing');
     check(!topRowText.includes('Win+D'), 'Win+D hint should be removed');
+    check(document.querySelectorAll('.lang-btn').length === 2, 'language switch missing');
+    updateSettings({ language: 'en' });
+    await new Promise((r) => setTimeout(r, 80));
+    check(document.querySelector('.tab[data-view="list"]').textContent === 'List', 'english i18n failed');
+    check(window.__QINGJI_TRAY_LANG === 'en', 'tray menu should follow english');
+    updateSettings({ language: 'zh' });
+    await new Promise((r) => setTimeout(r, 80));
+    check(document.querySelector('.tab[data-view="list"]').textContent === '清单', 'chinese i18n failed');
+    check(window.__QINGJI_TRAY_LANG === 'zh', 'tray menu should follow chinese');
+    updateSettings({ language: 'en' });
+    // 点语言按钮不得把主题冲成 undefined（两个主题按钮都不高亮 / 回退浅色）
+    updateSettings({ theme: 'dark' });
+    document.querySelector('.lang-btn[data-lang-value="zh"]').click();
+    check(document.documentElement.dataset.theme === 'dark', 'language switch must not reset theme');
+    check(document.querySelector('.seg-btn[data-theme-value="dark"]').classList.contains('active'), 'theme button lost active state');
+    updateSettings({ theme: 'light', language: 'en' });
     check(!!els.calClipBtn, 'calendar clipboard button missing');
     // 复制文本格式：1. 2. 3. 编号 / 已完成标注 / 小项四空格 + a) 标注
     const fmtBackup = state.todos.slice();
@@ -1128,23 +1327,24 @@ window.__qingjiSelfTest = async () => {
     failures.push(`exception: ${err && err.message ? err.message : err}`);
   } finally {
     setView('list');
-    updateSettings({ alwaysOnTop: false, desktopPin: true, opacity: 1, theme: 'light', hideDone: false, zenMode: false });
+    updateSettings({ alwaysOnTop: false, desktopPin: true, opacity: 1, theme: 'light', hideDone: false, zenMode: false, language: 'en', langVersion: 1 });
     state.todos = original;
     await window.qingji.saveData(state);
     renderAll();
   }
-  return { failures, checks: 61 };
+  return { failures, checks: 68 };
 };
 
 /* ---------- 启动 ---------- */
 async function init() {
   const loaded = await window.qingji.getData();
   if (loaded && Array.isArray(loaded.todos)) {
-    state = {
-      version: 1,
-      settings: { ...state.settings, ...(loaded.settings || {}) },
-      todos: loaded.todos,
-    };
+    const s = { ...state.settings, ...(loaded.settings || {}) };
+    // 默认语言改为英文：旧数据没有 langVersion 时视为从未主动选过语言
+    const needLangMigrate = !s.langVersion;
+    if (needLangMigrate) { s.language = 'en'; s.langVersion = 1; }
+    state = { version: 1, settings: s, todos: loaded.todos };
+    if (needLangMigrate) await window.qingji.saveData(state);
   }
   applyTheme();
   buildColorOptions();
@@ -1153,6 +1353,7 @@ async function init() {
   try {
     els.dataPath.textContent = await window.qingji.dataPath();
     els.versionText.textContent = `sheepyTodo v${await window.qingji.version()} · 单文件便携版`;
+    applyI18n();
   } catch (err) { /* 版本信息非关键 */ }
   window.__QINGJI_READY = true;
   appReady = true; // 启动完成后才允许内容变化触发窗口自适应

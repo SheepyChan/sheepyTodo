@@ -8,7 +8,7 @@
 
 (function () {
   const KEY = 'yyTodoState';
-  const VERSION = '1.2.1';
+  const VERSION = '1.3.0';
   const listeners = [];
   let cached = null;
   let selftest = false;
@@ -69,7 +69,7 @@
       version: 1,
       settings: {
         alwaysOnTop: false, desktopPin: true, opacity: 1, theme: 'light',
-        hideDone: false, zenMode: false,
+        hideDone: false, zenMode: false, language: 'en', langVersion: 1,
       },
       todos: [],
     };
@@ -84,6 +84,8 @@
       settings: {
         alwaysOnTop: !!st.alwaysOnTop,
         desktopPin: st.desktopPin === undefined ? true : !!st.desktopPin,
+        language: st.language === 'zh' ? 'zh' : 'en',
+        langVersion: Number(st.langVersion) || 0,
         opacity: Number.isFinite(o) ? Math.min(1, Math.max(0.3, o)) : 1,
         theme: st.theme === 'dark' ? 'dark' : 'light',
         hideDone: !!st.hideDone,
@@ -136,18 +138,22 @@
     try { Neutralino.window.setAlwaysOnTop(!!(s && (s.alwaysOnTop || s.desktopPin !== false))); } catch (e) {}
   }
 
+  let trayLang = null;
   async function refreshTray(s) {
+    const en = !!(s && s.language === 'en');
+    trayLang = en ? 'en' : 'zh';
+    window.__QINGJI_TRAY_LANG = trayLang; // 自检用：确认菜单与当前语言同步
     try {
       await Neutralino.os.setTray({
         icon: '/resources/icons/tray.png',
         menuItems: [
-          { id: 'show', text: '显示 sheepyTodo' },
+          { id: 'show', text: en ? 'Show sheepyTodo' : '显示 sheepyTodo' },
           { text: '-' },
-          { id: 'top', text: '窗口置顶', isChecked: !!s.alwaysOnTop },
-          { id: 'hideDone', text: '隐藏已完成', isChecked: !!s.hideDone },
-          { id: 'zen', text: '专注模式（隐藏边框）', isChecked: !!s.zenMode },
+          { id: 'top', text: en ? 'Always on top' : '窗口置顶', isChecked: !!(s && s.alwaysOnTop) },
+          { id: 'hideDone', text: en ? 'Hide completed' : '隐藏已完成', isChecked: !!(s && s.hideDone) },
+          { id: 'zen', text: en ? 'Zen mode (hide borders)' : '专注模式（隐藏边框）', isChecked: !!(s && s.zenMode) },
           { text: '-' },
-          { id: 'quit', text: '退出' },
+          { id: 'quit', text: en ? 'Quit' : '退出' },
         ],
       });
     } catch (e) { /* 托盘不可用时不影响主功能 */ }
@@ -239,6 +245,9 @@
       if (!selftest) {
         try { await Neutralino.storage.setData(KEY, JSON.stringify(state)); } catch (e) {}
       }
+      // 语言变了就重建托盘菜单，保证菜单文案随界面语言切换
+      const lang = state && state.settings && state.settings.language === 'zh' ? 'zh' : 'en';
+      if (lang !== trayLang) await refreshTray(state && state.settings);
       return { ok: true };
     },
     dataPath: async () => (typeof NL_DATAPATH !== 'undefined' ? NL_DATAPATH : ''),
