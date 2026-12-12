@@ -1,0 +1,15 @@
+{
+  "name": "yytodo",
+  "version": "1.2.1",
+  "description": "sheepyTodo - Windows 桌面便签 / 待办",
+  "private": true,
+  "author": "WorkBuddy",
+  "scripts": {
+    "icon": "node scripts/make-icon.js",
+    "build": "neu build --release --embed-resources"
+  },
+  "devDependencies": {
+    "@neutralinojs/lib": "^6.10.0",
+    "@neutralinojs/neu": "^11.8.0"
+  }
+}

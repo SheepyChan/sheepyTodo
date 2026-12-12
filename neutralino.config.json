@@ -1,0 +1,54 @@
+{
+  "applicationId": "cn.workbuddy.yytodo",
+  "version": "1.2.1",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/index.html",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "none",
+  "dataLocation": "system",
+  "storageLocation": "system",
+  "logging": {
+    "enabled": true,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "os.*",
+    "window.*",
+    "filesystem.*",
+    "storage.*",
+    "events.*",
+    "resources.*",
+    "computer.*",
+    "debug.*"
+  ],
+  "modes": {
+    "window": {
+      "title": "sheepyTodo",
+      "width": 420,
+      "height": 700,
+      "minWidth": 200,
+      "minHeight": 140,
+      "center": false,
+      "borderless": true,
+      "transparent": true,
+      "resizable": true,
+      "alwaysOnTop": false,
+      "useSavedState": true,
+      "icon": "/resources/icons/icon.png",
+      "exitProcessOnClose": false,
+      "skipTaskbar": true
+    }
+  },
+  "cli": {
+    "binaryName": "sheepyTodo",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/resources/js/neutralino.js",
+    "binaryVersion": "6.10.0",
+    "clientVersion": "6.10.0"
+  }
+}
