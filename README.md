@@ -1,5 +1,7 @@
 # sheepyTodo
 
+> 语言：**中文** · [English](README.en.md)
+
 一款轻巧的 Windows 桌面便签 / 待办工具。单文件可执行程序约 2.5 MB，基于 Neutralinojs 与 WebView2，无需安装、双击即用。
 
 ![主界面](preview/sheepyTodo.png)
@@ -36,40 +38,3 @@ npm run build
 前端主源在 `src/`，构建时同步到 `resources/`；`neutralino.config.json` 是窗口与应用配置。
 
 当前版本：**v1.2.1**
-
----
-
-# sheepyTodo (English)
-
-A lightweight desktop sticky-note / to-do app for Windows. A single ~2.5 MB executable built with Neutralinojs and WebView2 — no installer, just double-click.
-
-## Features
-
-- List and calendar views, with tasks organized by date
-- Completed items sink to the bottom; new items are inserted above them
-- Sub-items with drag-and-drop reordering
-- Zen mode that hides side bars and borders
-- Window height smoothly adapts to content
-- "Always on top" toggle, opacity control, light / dark themes
-- In the calendar, drag one day onto another to copy all its tasks; or copy a day's tasks as numbered text
-- Tray icon for showing, hiding and minimizing the window
-- All data stays local
-
-## Usage
-
-Download `sheepyTodo.exe` from [Releases](https://github.com/SheepyChan/sheepyTodo/releases) and run it.
-
-## Build
-
-Requires Node.js and Windows with the WebView2 runtime.
-
-```bash
-npm install
-npm run build
-```
-
-The output is `dist/sheepyTodo/sheepyTodo-win_x64.exe`; copy it to `release-lite/sheepyTodo.exe` for distribution.
-
-Front-end sources live in `src/` and are synced into `resources/`; `neutralino.config.json` holds the window and app configuration.
-
-Current version: **v1.2.1**
